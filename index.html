@@ -1,0 +1,573 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Indian Seller Profit, Return-Loss &amp; Weight Overcharge Checker (Free)</title>
+  <style>
+    :root {
+      --bg: #f6f7f9;
+      --card: #ffffff;
+      --text: #111827;
+      --muted: #4b5563;
+      --border: #d1d5db;
+      --accent: #0f766e;
+      --accent-dark: #115e59;
+      --danger: #b91c1c;
+      --danger-bg: #fef2f2;
+      --warn: #92400e;
+      --warn-bg: #fffbeb;
+      --ok: #065f46;
+      --ok-bg: #ecfdf5;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.45;
+      padding: 16px;
+    }
+    .wrap { max-width: 820px; margin: 0 auto; }
+    h1 { font-size: 1.45rem; margin: 0 0 6px; }
+    .sub { color: var(--muted); font-size: 0.92rem; margin: 0 0 14px; }
+    .badge {
+      display: inline-block;
+      font-size: 0.78rem;
+      background: var(--ok-bg);
+      color: var(--ok);
+      border: 1px solid #a7f3d0;
+      padding: 3px 8px;
+      border-radius: 999px;
+      margin-bottom: 12px;
+      font-weight: 600;
+    }
+    .tabs { display: flex; gap: 8px; margin-bottom: 12px; flex-wrap: wrap; }
+    .tab-btn {
+      padding: 10px 14px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--text);
+      border-radius: 8px;
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 0.92rem;
+    }
+    .tab-btn.active {
+      background: var(--accent);
+      color: #ffffff;
+      border-color: var(--accent);
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 16px;
+      margin-bottom: 14px;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 12px;
+    }
+    label { display: block; font-size: 0.85rem; font-weight: 600; margin-bottom: 4px; }
+    .hint { font-weight: 400; color: var(--muted); font-size: 0.77rem; display: block; margin-top: 2px; }
+    input, select {
+      width: 100%;
+      padding: 8px 10px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      font-size: 0.95rem;
+      background: #ffffff;
+      color: var(--text);
+    }
+    input:focus, select:focus { outline: 2px solid var(--accent); outline-offset: 1px; }
+    .results {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+      gap: 10px;
+      margin-top: 14px;
+    }
+    .stat {
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 12px;
+      background: #fafafa;
+    }
+    .stat .k { font-size: 0.78rem; color: var(--muted); margin-bottom: 4px; }
+    .stat .v { font-size: 1.25rem; font-weight: 700; }
+    .stat.good { background: var(--ok-bg); border-color: #a7f3d0; }
+    .stat.good .v { color: var(--ok); }
+    .stat.bad { background: var(--danger-bg); border-color: #fecaca; }
+    .stat.bad .v { color: var(--danger); }
+    .alert {
+      margin-top: 12px;
+      padding: 10px 12px;
+      border-radius: 8px;
+      font-size: 0.87rem;
+      border: 1px solid #fde68a;
+      background: var(--warn-bg);
+      color: var(--warn);
+    }
+    .alert.danger {
+      border-color: #fecaca;
+      background: var(--danger-bg);
+      color: var(--danger);
+    }
+    .alert.ok {
+      border-color: #a7f3d0;
+      background: var(--ok-bg);
+      color: var(--ok);
+    }
+    .checklist { margin: 10px 0 0; padding-left: 18px; font-size: 0.87rem; }
+    .checklist li { margin-bottom: 4px; }
+    .cta-box {
+      background: #0f172a;
+      color: #f8fafc;
+      border-radius: 10px;
+      padding: 16px;
+      margin-bottom: 14px;
+    }
+    .cta-box h2 { font-size: 1.08rem; margin: 0 0 6px; }
+    .cta-box p { font-size: 0.88rem; color: #cbd5e1; margin: 0 0 12px; }
+    .cta-btn {
+      display: inline-block;
+      background: #14b8a6;
+      color: #042f2e;
+      font-weight: 700;
+      text-decoration: none;
+      padding: 10px 16px;
+      border-radius: 8px;
+      font-size: 0.92rem;
+    }
+    .cta-btn:hover { background: #2dd4bf; }
+    .row-inline { display: flex; align-items: center; gap: 8px; margin-top: 8px; font-size: 0.85rem; }
+    .row-inline input[type="checkbox"] { width: auto; }
+    .policy-wrap { margin-top: 16px; border-top: 1px solid var(--border); padding-top: 12px; }
+    .policy-wrap details { margin-bottom: 6px; font-size: 0.8rem; color: var(--muted); }
+    .policy-wrap summary { cursor: pointer; font-weight: 600; color: var(--text); }
+    .policy-wrap p { margin: 4px 0 6px; }
+    .muted-note { font-size: 0.78rem; color: var(--muted); }
+    .hidden { display: none; }
+    table { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 0.85rem; }
+    th, td { border-bottom: 1px solid #e5e7eb; padding: 6px 4px; text-align: left; }
+    td.num { text-align: right; font-variant-numeric: tabular-nums; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <span class="badge">Free &bull; No Login &bull; Zero Data Leaves Your Browser &bull; By Sahil Sharma</span>
+    <h1>Indian Seller True Profit &amp; Weight Overcharge Checker</h1>
+    <p class="sub">Quick check for small sellers on Amazon.in, Flipkart, and Meesho. Default numbers are an <strong>example Cotton T-Shirt only</strong> &mdash; edit every box to match your own Seller Panel rate card.</p>
+
+    <div class="tabs" role="tablist">
+      <button class="tab-btn active" id="tabBtnProfit" type="button" onclick="switchTab('profit')">1. Order Profit &amp; Return-Loss</button>
+      <button class="tab-btn" id="tabBtnWeight" type="button" onclick="switchTab('weight')">2. Box Weight &amp; Overcharge Check</button>
+    </div>
+
+    <!-- TAB 1: PROFIT & RETURN LOSS -->
+    <section id="tabProfit" class="card">
+      <div class="grid">
+        <div>
+          <label for="mp">Marketplace</label>
+          <select id="mp" onchange="applyPreset()">
+            <option value="meesho">Meesho (0% comm., ₹0 collection)</option>
+            <option value="amazon">Amazon.in (0% ref. &le; ₹1,000 eligible cats)</option>
+            <option value="flipkart">Flipkart (0% comm. &lt; ₹1,000 / Fashion)</option>
+          </select>
+          <span class="hint">Changes editable defaults only. Always verify your category fee.</span>
+        </div>
+        <div>
+          <label for="sellPrice">Selling Price (₹)</label>
+          <input id="sellPrice" type="number" min="0" step="1" value="500" oninput="calcProfit()" />
+        </div>
+        <div>
+          <label for="cost">Product Cost (₹)</label>
+          <input id="cost" type="number" min="0" step="1" value="220" oninput="calcProfit()" />
+        </div>
+        <div>
+          <label for="packing">Packing Material (₹/order)</label>
+          <input id="packing" type="number" min="0" step="1" value="15" oninput="calcProfit()" />
+        </div>
+        <div>
+          <label for="ads">Ad Spend per Order (₹)</label>
+          <input id="ads" type="number" min="0" step="1" value="30" oninput="calcProfit()" />
+          <span class="hint">Total monthly ads &divide; total orders shipped.</span>
+        </div>
+        <div>
+          <label for="commPct">Commission / Referral Fee (%)</label>
+          <input id="commPct" type="number" min="0" max="100" step="0.1" value="0" oninput="calcProfit()" />
+        </div>
+        <div>
+          <label for="fixedFee">Fixed / Closing Fee (₹/order, excl. GST)</label>
+          <input id="fixedFee" type="number" min="0" step="1" value="0" oninput="calcProfit()" />
+          <span class="hint">Meesho: usually ₹0. Enter pre-GST fee if 18% GST box is checked.</span>
+        </div>
+        <div>
+          <label for="collPct">Collection / Payment Fee (%)</label>
+          <input id="collPct" type="number" min="0" max="100" step="0.1" value="0" oninput="calcProfit()" />
+          <span class="hint">Flipkart prepaid ~1.8–2%, COD ~2–3%.</span>
+        </div>
+        <div>
+          <label for="fwdShip">Forward Shipping Fee (₹, excl. GST)</label>
+          <input id="fwdShip" type="number" min="0" step="1" value="65" oninput="calcProfit()" />
+          <span class="hint">Enter pre-GST amount if GST checkbox below is ticked.</span>
+        </div>
+        <div>
+          <label for="revShip">Customer Return Shipping (₹, excl. GST)</label>
+          <input id="revShip" type="number" min="0" step="1" value="120" oninput="calcProfit()" />
+          <span class="hint">Enter pre-GST amount (uncheck GST box if pasting GST-inclusive rates).</span>
+        </div>
+        <div>
+          <label for="rtoPct">RTO Rate (% of shipped orders)</label>
+          <input id="rtoPct" type="number" min="0" max="100" step="0.5" value="15" oninput="calcProfit()" />
+          <span class="hint">Undelivered / refused COD orders sent back to you.</span>
+        </div>
+        <div>
+          <label for="retPct">Customer Return Rate (%)</label>
+          <input id="retPct" type="number" min="0" max="100" step="0.5" value="10" oninput="calcProfit()" />
+          <span class="hint">Delivered orders the buyer sends back later.</span>
+        </div>
+        <div>
+          <label for="dmgPct">Damaged / Unsellable Share of Returns (%)</label>
+          <input id="dmgPct" type="number" min="0" max="100" step="1" value="15" oninput="calcProfit()" />
+          <span class="hint">Share of customer returns you cannot resell as new.</span>
+        </div>
+        <div>
+          <label for="monthlyOrders">Orders Shipped per Month</label>
+          <input id="monthlyOrders" type="number" min="0" step="1" value="100" oninput="calcProfit()" />
+        </div>
+      </div>
+
+      <div class="row-inline">
+        <input id="gstCash" type="checkbox" checked onchange="calcProfit()" />
+        <label for="gstCash" style="margin:0; font-weight:500;">Count <strong>18% GST on marketplace fees</strong> as cash cost (uncheck if you claim it back as Input Tax Credit)</label>
+      </div>
+      <div class="row-inline">
+        <input id="rtoRevCharge" type="checkbox" onchange="calcProfit()" />
+        <label for="rtoRevCharge" style="margin:0; font-weight:500;">Also charge reverse shipping on RTO (leave unchecked for pure Meesho RTO; check if your courier charges RTO return freight)</label>
+      </div>
+
+      <div id="pctErrorAlert" class="alert danger hidden"></div>
+      <div id="cliffAlert" class="alert hidden"></div>
+
+      <div class="results">
+        <div class="stat" id="cardDeliv">
+          <div class="k">Profit per Delivered Order</div>
+          <div class="v" id="outDeliv">₹0</div>
+        </div>
+        <div class="stat" id="cardAvg">
+          <div class="k">Real Profit per Shipped Order (after RTO/Returns)</div>
+          <div class="v" id="outAvg">₹0</div>
+        </div>
+        <div class="stat bad">
+          <div class="k">Monthly Money Lost to RTO &amp; Returns</div>
+          <div class="v" id="outLoss">₹0</div>
+        </div>
+        <div class="stat" id="cardMonth">
+          <div class="k">Estimated Monthly Net Profit</div>
+          <div class="v" id="outMonth">₹0</div>
+        </div>
+      </div>
+
+      <table>
+        <thead>
+          <tr><th>Breakdown (per 100 shipped orders)</th><th class="num">Amount (₹)</th></tr>
+        </thead>
+        <tbody id="breakdownBody"></tbody>
+      </table>
+      <p class="muted-note" style="margin-top:8px;">
+        <strong>Note on TCS/TDS:</strong> TCS (0.5% on net taxable supplies) and TDS (0.1% on gross sales; Individual/HUF &le; ₹5L gross sales with PAN/Aadhaar exempt) are government tax credits linked to your PAN &mdash; <em>not</em> marketplace fees, so they are excluded here. Ask a practicing CA how to claim them.
+      </p>
+    </section>
+
+    <!-- TAB 2: WEIGHT OVERCHARGE CHECKER -->
+    <section id="tabWeight" class="card hidden">
+      <div class="grid">
+        <div>
+          <label for="wMp">Marketplace</label>
+          <select id="wMp" onchange="calcWeight()">
+            <option value="amazon">Amazon.in (Easy Ship)</option>
+            <option value="flipkart">Flipkart</option>
+            <option value="meesho">Meesho</option>
+          </select>
+        </div>
+        <div>
+          <label for="actualG">Actual Packed Weight (grams)</label>
+          <input id="actualG" type="number" min="0" step="10" value="320" oninput="calcWeight()" />
+        </div>
+        <div>
+          <label for="lenCm">Box Length (cm)</label>
+          <input id="lenCm" type="number" min="0" step="0.5" value="25" oninput="calcWeight()" />
+        </div>
+        <div>
+          <label for="brCm">Box Breadth (cm)</label>
+          <input id="brCm" type="number" min="0" step="0.5" value="20" oninput="calcWeight()" />
+        </div>
+        <div>
+          <label for="htCm">Box Height (cm)</label>
+          <input id="htCm" type="number" min="0" step="0.5" value="5" oninput="calcWeight()" />
+        </div>
+        <div>
+          <label for="billedG">Courier Billed Weight (grams)</label>
+          <input id="billedG" type="number" min="0" step="10" value="800" oninput="calcWeight()" />
+        </div>
+        <div>
+          <label for="extraPerSlab">Extra Charge per 500g Slab (₹, incl. GST if billed)</label>
+          <input id="extraPerSlab" type="number" min="0" step="1" value="35" oninput="calcWeight()" />
+        </div>
+        <div>
+          <label for="wOrders">Affected Orders / Month</label>
+          <input id="wOrders" type="number" min="0" step="1" value="60" oninput="calcWeight()" />
+        </div>
+      </div>
+
+      <div class="results">
+        <div class="stat">
+          <div class="k">Volumetric Weight (L&times;B&times;H &divide; 5000)</div>
+          <div class="v" id="outVol">0 g</div>
+        </div>
+        <div class="stat">
+          <div class="k">Correct Slab (500g steps)</div>
+          <div class="v" id="outCorrectSlab">500 g</div>
+        </div>
+        <div class="stat">
+          <div class="k">Courier Billed Slab (500g steps)</div>
+          <div class="v" id="outBilledSlab">500 g</div>
+        </div>
+        <div class="stat" id="cardOver">
+          <div class="k">Estimated Monthly Overcharge</div>
+          <div class="v" id="outOver">₹0</div>
+        </div>
+      </div>
+
+      <div id="claimInfo" class="alert ok"></div>
+    </section>
+
+    <div class="cta-box">
+      <h2>Want the Ready-Made Excel/Sheets Tracker + Complaint Email Pack?</h2>
+      <p>
+        One-time <strong>₹499</strong> download (no monthly subscription):
+        (1) Multi-SKU Profit &amp; Return-Loss Sheet, (2) Return &amp; Weight Claim Deadline Tracker (auto-calculates 7/14/15/45-day deadlines), (3) 6 copy-paste complaint email/ticket templates, and (4) 2-page quick-start guide.
+      </p>
+      <a class="cta-btn" href="mailto:sahilsharma04554@gmail.com?subject=Claim%20%26%20Margin%20Pack%20(%E2%82%B9499)%20-%20Request%20Order%20Link">Get the ₹499 Claim &amp; Margin Pack (Email for Instant Link)</a>
+      <p class="muted-note" style="color:#94a3b8; margin:10px 0 0;">Online UPI/Card checkout page launching shortly (₹499 one-time). 7-day fix/refund guarantee if any file is broken.</p>
+    </div>
+
+    <p class="muted-note">
+      <strong>Important Disclaimer:</strong> This is an independent educational calculation helper only &mdash; <strong>not</strong> chartered accountancy (CA), tax, or legal advice. Platform fee cards, weight slabs, and claim timelines change periodically; always verify inside your official Seller Panel before pricing or filing a claim. Not affiliated with, endorsed by, or sponsored by Amazon, Flipkart, or Meesho.
+    </p>
+
+    <div class="policy-wrap" aria-label="Store Policies and Contact">
+      <details>
+        <summary>Privacy Policy</summary>
+        <p>The free browser calculator runs 100% locally on your device &mdash; zero sales data, SKU details, or order numbers are sent to or stored on any server. If you purchase the ₹499 digital pack, your email address and payment confirmation are processed securely via our payment partner (Razorpay) solely to deliver your download link and provide file support. We never sell or share buyer contact details.</p>
+      </details>
+      <details>
+        <summary>Terms &amp; Conditions</summary>
+        <p>The paid pack provides downloadable educational spreadsheet templates, sample claim emails, and a guide for personal/single-seller business tracking. Templates are provided &ldquo;as is&rdquo; without tax, legal, or guaranteed claim-approval outcomes. Do not resell, redistribute, or publicly repost the paid pack.</p>
+      </details>
+      <details>
+        <summary>Refund &amp; Cancellation Policy</summary>
+        <p>Because this is an instant digital download, completed orders cannot be cancelled once delivered. However, if a file fails to open, has a formula error caused by us, or was accidentally charged twice, email us within <strong>7 days of purchase</strong>; we will fix/resend it free or issue a <strong>100% refund within 5&ndash;7 business days</strong> to the original payment method.</p>
+      </details>
+      <details>
+        <summary>Contact Us</summary>
+        <p>Operator: <strong>Sahil Sharma</strong> &bull; City: <strong>Kolkata, West Bengal, India</strong> &bull; Support Email: <strong>sahilsharma04554@gmail.com</strong> (replies within 24&ndash;48 hours).</p>
+      </details>
+    </div>
+  </div>
+
+  <script>
+    function inr(n) {
+      var sign = n < 0 ? "-" : "";
+      var abs = Math.round(Math.abs(n));
+      if (abs === 0) sign = "";
+      return sign + "₹" + abs.toLocaleString("en-IN");
+    }
+
+    function num(id) {
+      var v = parseFloat(document.getElementById(id).value);
+      return isNaN(v) || v < 0 ? 0 : v;
+    }
+
+    function switchTab(which) {
+      var isProfit = which === "profit";
+      document.getElementById("tabProfit").classList.toggle("hidden", !isProfit);
+      document.getElementById("tabWeight").classList.toggle("hidden", isProfit);
+      document.getElementById("tabBtnProfit").classList.toggle("active", isProfit);
+      document.getElementById("tabBtnWeight").classList.toggle("active", !isProfit);
+    }
+
+    function applyPreset() {
+      var mp = document.getElementById("mp").value;
+      if (mp === "meesho") {
+        document.getElementById("commPct").value = 0;
+        document.getElementById("fixedFee").value = 0;
+        document.getElementById("collPct").value = 0;
+        document.getElementById("fwdShip").value = 65;
+        document.getElementById("revShip").value = 120;
+        document.getElementById("rtoRevCharge").checked = false;
+      } else if (mp === "amazon") {
+        document.getElementById("commPct").value = 0;
+        document.getElementById("fixedFee").value = 26;
+        document.getElementById("collPct").value = 0;
+        document.getElementById("fwdShip").value = 72;
+        document.getElementById("revShip").value = 110;
+        document.getElementById("rtoRevCharge").checked = false;
+      } else if (mp === "flipkart") {
+        document.getElementById("commPct").value = 0;
+        document.getElementById("fixedFee").value = 22;
+        document.getElementById("collPct").value = 2;
+        document.getElementById("fwdShip").value = 68;
+        document.getElementById("revShip").value = 115;
+        document.getElementById("rtoRevCharge").checked = false;
+      }
+      calcProfit();
+    }
+
+    function calcProfit() {
+      var mp = document.getElementById("mp").value;
+      var price = num("sellPrice");
+      var cost = num("cost");
+      var pack = num("packing");
+      var ads = num("ads");
+      var commPct = Math.min(100, num("commPct"));
+      var fixedFee = num("fixedFee");
+      var collPct = Math.min(100, num("collPct"));
+      var fwdShip = num("fwdShip");
+      var revShip = num("revShip");
+      var rtoPct = Math.min(100, num("rtoPct"));
+      var retPct = Math.min(100, num("retPct"));
+      var dmgPct = Math.min(100, num("dmgPct"));
+      var monthlyOrders = num("monthlyOrders");
+      var countGst = document.getElementById("gstCash").checked;
+      var rtoChargesRev = document.getElementById("rtoRevCharge").checked;
+
+      var pctErrEl = document.getElementById("pctErrorAlert");
+      if (rtoPct + retPct > 100) {
+        pctErrEl.className = "alert danger";
+        pctErrEl.innerHTML = "<strong>Check your percentages:</strong> RTO % + Customer Return % is above 100%. Numbers below cap total returns at 100% &mdash; lower them for accurate results.";
+      } else {
+        pctErrEl.className = "alert hidden";
+      }
+
+      var alertEl = document.getElementById("cliffAlert");
+      if (mp === "amazon" && price >= 1000 && price <= 1150) {
+        alertEl.className = "alert danger";
+        alertEl.innerHTML = "<strong>₹1,000 Fee Cliff Warning (Amazon.in):</strong> On eligible categories, items priced <strong>under / up to ₹1,000</strong> (verify exact cutoff in Seller Central) can carry 0% referral fee. Pricing above the cutoff can trigger the full category referral % on the <em>entire</em> price! Double-check your category fee before keeping ₹" + Math.round(price) + ".";
+      } else if (mp === "amazon" && price > 1150 && commPct === 0) {
+        alertEl.className = "alert";
+        alertEl.innerHTML = "<strong>Reminder (Amazon.in):</strong> Commission / Referral Fee is set to 0% for a price above ₹1,150. Verify your exact category referral % in Seller Central for ₹" + Math.round(price) + ".";
+      } else if (mp === "flipkart" && price >= 1000 && commPct === 0) {
+        alertEl.className = "alert";
+        alertEl.innerHTML = "<strong>Reminder (Flipkart):</strong> 0% commission usually applies below ₹1,000 (and Fashion). Check your exact commission % in Seller Hub for ₹" + Math.round(price) + ".";
+      } else {
+        alertEl.className = "alert hidden";
+      }
+
+      var gstMult = countGst ? 1.18 : 1.0;
+
+      // Delivered order math
+      var commAmt = price * (commPct / 100);
+      var collAmt = price * (collPct / 100);
+      var delivFeesBase = commAmt + fixedFee + collAmt + fwdShip;
+      var delivFeesTotal = delivFeesBase * gstMult;
+      var profitDelivered = price - cost - pack - ads - delivFeesTotal;
+
+      // Per 100 shipped orders (clamped so rto + ret <= 100)
+      var rtoN = Math.min(100, rtoPct);
+      var retN = Math.min(100 - rtoN, retPct);
+      var keptN = Math.max(0, 100 - rtoN - retN);
+
+      var keptProfit = keptN * profitDelivered;
+
+      // RTO order: seller pays forward shipping (+ reverse if checked) + packing + ads; item returns
+      var rtoUnitFee = (fwdShip + (rtoChargesRev ? revShip : 0)) * gstMult;
+      var rtoLoss100 = rtoN * (rtoUnitFee + pack + ads);
+
+      // Customer return order: seller loses forward + reverse shipping (+ packing + ads) + damaged stock fraction
+      var retUnitFee = (fwdShip + revShip) * gstMult;
+      var retUnitDmg = cost * (dmgPct / 100);
+      var retLoss100 = retN * (retUnitFee + pack + ads + retUnitDmg);
+
+      var net100 = keptProfit - rtoLoss100 - retLoss100;
+      var avgPerShipped = net100 / 100;
+      var totalReturnLossMonth = ((rtoLoss100 + retLoss100) / 100) * monthlyOrders;
+      var netMonth = avgPerShipped * monthlyOrders;
+
+      document.getElementById("outDeliv").textContent = inr(profitDelivered);
+      document.getElementById("outAvg").textContent = inr(avgPerShipped);
+      document.getElementById("outLoss").textContent = inr(totalReturnLossMonth);
+      document.getElementById("outMonth").textContent = inr(netMonth);
+
+      setColor("cardDeliv", profitDelivered >= 0);
+      setColor("cardAvg", avgPerShipped >= 0);
+      setColor("cardMonth", netMonth >= 0);
+
+      var rows = [
+        ["Kept (successful) orders: " + keptN.toFixed(1) + " orders profit", inr(keptProfit)],
+        ["RTO losses (" + rtoN.toFixed(1) + " orders: shipping + pack + ads)", inr(-rtoLoss100)],
+        ["Customer return losses (" + retN.toFixed(1) + " orders: fwd + rev + pack + ads + damage)", inr(-retLoss100)],
+        ["Net profit per 100 shipped orders", inr(net100)]
+      ];
+      var html = "";
+      for (var i = 0; i < rows.length; i++) {
+        var bold = i === rows.length - 1 ? " style='font-weight:700;'" : "";
+        html += "<tr" + bold + "><td>" + rows[i][0] + "</td><td class='num'>" + rows[i][1] + "</td></tr>";
+      }
+      document.getElementById("breakdownBody").innerHTML = html;
+    }
+
+    function setColor(id, isGood) {
+      var el = document.getElementById(id);
+      el.classList.remove("good", "bad");
+      el.classList.add(isGood ? "good" : "bad");
+    }
+
+    function calcWeight() {
+      var mp = document.getElementById("wMp").value;
+      var actualG = num("actualG");
+      var l = num("lenCm"), b = num("brCm"), h = num("htCm");
+      var billedG = num("billedG");
+      var perSlab = num("extraPerSlab");
+      var orders = num("wOrders");
+
+      var volG = ((l * b * h) / 5000) * 1000;
+      var chargeableG = Math.max(actualG, volG);
+      var correctSlab = chargeableG <= 0 ? 500 : Math.ceil(chargeableG / 500) * 500;
+      var billedSlab = billedG <= 0 ? 500 : Math.ceil(billedG / 500) * 500;
+      var extraSlabs = Math.max(0, (billedSlab - correctSlab) / 500);
+      var monthlyOver = extraSlabs * perSlab * orders;
+
+      document.getElementById("outVol").textContent = Math.round(volG) + " g";
+      document.getElementById("outCorrectSlab").textContent = correctSlab + " g";
+      document.getElementById("outBilledSlab").textContent = billedSlab + " g";
+      document.getElementById("outOver").textContent = inr(monthlyOver);
+      setColor("cardOver", extraSlabs === 0);
+
+      var info = document.getElementById("claimInfo");
+      if (extraSlabs === 0) {
+        info.className = "alert ok";
+        info.innerHTML = "<strong>No slab overcharge detected.</strong> Your billed weight slab matches your higher actual/volumetric slab.";
+      } else {
+        info.className = "alert danger";
+        var rule = "";
+        if (mp === "amazon") {
+          rule = "<strong>Amazon.in Easy Ship claim window:</strong> Raise via <em>Manage SAFE-T Claims &rarr; Fee-Related Disputes</em> within <strong>45 calendar days</strong> of charge date (keep <strong>8 clear photos</strong>: L, B, H &amp; dead weight both <em>with</em> and <em>without</em> outer box).";
+        } else if (mp === "flipkart") {
+          rule = "<strong>Flipkart weight dispute window:</strong> Check Seller Hub immediately &mdash; typical dispute window is <strong>5&ndash;7 days</strong>. Keep pre-dispatch photo with measuring tape + calibrated weighing scale + visible AWB/Order ID.";
+        } else {
+          rule = "<strong>Meesho ticket window:</strong> Check Meesho Supplier Panel shipping-weight charge and raise a support ticket immediately with scale + tape photos + AWB label (for wrong/damaged returns, claim window is <strong>7 days</strong> with uncut unboxing video).";
+        }
+        info.innerHTML = "<strong>Possible overcharge: +" + extraSlabs + " extra 500g slab(s) = " + inr(extraSlabs * perSlab) + "/order (" + inr(monthlyOver) + "/month).</strong><br/>" + rule;
+      }
+    }
+
+    // Initial render
+    applyPreset();
+    calcWeight();
+  </script>
+</body>
+</html>
